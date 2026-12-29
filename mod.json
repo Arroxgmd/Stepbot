@@ -1,0 +1,9 @@
+{
+    "geode": "6.1.0",
+    "gd": { "win": "2.2091", "android": "2.2091" },
+    "version": "v0.1.0",
+    "id": "player.stepbot",
+    "name": "Step Bot",
+    "developer": "player",
+    "description": "Records and replays inputs per physics step. Buttons are in the pause menu."
+}
