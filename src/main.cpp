@@ -2,7 +2,7 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <fstream>
+#include <sstream>
 #include <vector>
 
 using namespace geode::prelude;
@@ -34,19 +34,22 @@ namespace {
     }
 
     void saveMacro() {
-        std::ofstream file(macroPath());
+        std::ostringstream out;
         for (auto const& in : macro) {
-            file << in.tick << ' ' << in.button << ' ' << in.down << ' ' << in.player1 << '\n';
+            out << in.tick << ' ' << in.button << ' ' << in.down << ' ' << in.player1 << '\n';
         }
-        notify(file ? "Macro saved" : "Save failed");
+        auto result = utils::file::writeString(macroPath(), out.str());
+        notify(result.isOk() ? "Macro saved" : "Save failed");
     }
 
     void loadMacro() {
-        std::ifstream file(macroPath());
-        if (!file) return notify("No saved macro for this level");
+        auto result = utils::file::readString(macroPath());
+        if (result.isErr()) return notify("No saved macro for this level");
+
+        std::istringstream data(result.unwrap());
         macro.clear();
         Input in;
-        while (file >> in.tick >> in.button >> in.down >> in.player1) {
+        while (data >> in.tick >> in.button >> in.down >> in.player1) {
             macro.push_back(in);
         }
         notify("Macro loaded");
